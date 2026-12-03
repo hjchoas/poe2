@@ -209,7 +209,9 @@ class AppController(QObject):
         if not exe_asset or not exe_asset.get("browser_download_url"):
             return
 
-        msg = QMessageBox(self.overlay)
+        # Change these two lines in _prompt_update:
+        msg = QMessageBox()
+        msg.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint) # Force it to the front
         msg.setIcon(QMessageBox.Icon.Information)
         msg.setWindowTitle("Update Available")
         msg.setText(f"A new version of PoE 2 Evaluator ({tag}) is available!")

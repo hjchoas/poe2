@@ -22,7 +22,8 @@ def resource_path(relative_path: str) -> Path:
 # --------------------------------------------------------------------------- #
 APP_NAME = "poe2_evaluator"
 APP_DISPLAY_NAME = "PoE 2 Smart Item Evaluator"
-
+APP_VERSION = "1.0.1"
+GITHUB_REPO = "hjchoas/poe2"
 # --------------------------------------------------------------------------- #
 # OS paths (platformdirs — never hardcode relative paths)
 # --------------------------------------------------------------------------- #
