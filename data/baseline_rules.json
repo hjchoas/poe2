@@ -1,0 +1,101 @@
+{
+  "class_mapping": {
+    "Boots": "ARMOUR_BOOTS", "Body Armours": "ARMOUR_BODY", "Helmets": "ARMOUR_HELMET", "Gloves": "ARMOUR_GLOVES",
+    "Shields": "OFFHAND_SHIELD", "Bucklers": "OFFHAND_SHIELD", "Foci": "OFFHAND_FOCUS", "Quivers": "OFFHAND_QUIVER",
+    "Amulets": "JEWELLERY_AMULET", "Rings": "JEWELLERY_RING", "Belts": "JEWELLERY_BELT", "Charms": "CHARM", "Jewels": "JEWEL",
+    "Claws": "WEAPON_ATTACK", "Daggers": "WEAPON_ATTACK", "One Hand Swords": "WEAPON_ATTACK", "One Hand Axes": "WEAPON_ATTACK",
+    "One Hand Maces": "WEAPON_ATTACK", "Spears": "WEAPON_ATTACK", "Flails": "WEAPON_ATTACK", "Bows": "WEAPON_ATTACK",
+    "Crossbows": "WEAPON_ATTACK", "Two Hand Swords": "WEAPON_ATTACK", "Two Hand Axes": "WEAPON_ATTACK", "Two Hand Maces": "WEAPON_ATTACK",
+    "Quarterstaves": "WEAPON_ATTACK", "Wands": "WEAPON_CASTER", "Staves": "WEAPON_CASTER", "Sceptres": "WEAPON_CASTER"
+  },
+  "archetypes": {
+    "WEAPON_ATTACK": {
+      "mandatory_tags": [],
+      "synergy_groups": [
+        ["PHYS_FLAT_LOCAL", "PHYS_PCT_LOCAL", "ATTACK_SPEED", "CRIT_CHANCE", "ACCURACY", "PROJECTILE_SKILLS", "PROJECTILE_SPEED"],
+        ["ELE_FLAT_ATTACK", "ATTACK_SPEED", "CRIT_CHANCE", "GAIN_EXTRA_ELE"]
+      ],
+      "anti_synergies": [["SPELL_DAMAGE", "PHYS_FLAT_LOCAL"]],
+      "min_ilvl": 82
+    },
+    "WEAPON_CASTER": {
+      "mandatory_tags": [],
+      "synergy_groups": [
+        ["SPELL_DAMAGE", "CAST_SPEED", "CRIT_CHANCE", "GAIN_EXTRA_ELE", "GEM_LEVEL_ALL", "MANA", "MANA_REGEN", "MANA_EFFICIENCY"]
+      ],
+      "anti_synergies": [["SPELL_DAMAGE", "PHYS_FLAT_LOCAL"]],
+      "min_ilvl": 82
+    },
+    "ARMOUR_BOOTS": {
+      "mandatory_tags": ["MOVEMENT_SPEED"],
+      "synergy_groups": [
+        ["LIFE", "RESISTANCE_ELE", "ENERGY_SHIELD", "ARMOUR", "EVASION", "MOVEMENT_SPEED", "MANA", "COOLDOWN_RECOVERY", "SOCKET_EFFECT"]
+      ],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "ARMOUR_BODY": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "ENERGY_SHIELD", "ARMOUR", "EVASION", "SPIRIT", "MANA"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "ARMOUR_HELMET": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "ENERGY_SHIELD", "ARMOUR", "EVASION", "MANA"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "ARMOUR_GLOVES": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "ATTACK_SPEED", "PHYS_FLAT_LOCAL", "ELE_FLAT_ATTACK", "ENERGY_SHIELD", "EVASION", "ARMOUR", "MANA", "EXTRA_SUFFIX", "EXTRA_PREFIX", "PROJECTILE_SKILLS", "PROJECTILE_SPEED", "PROJECTILE_DAMAGE", "REMNANTS"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "OFFHAND_SHIELD": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "ENERGY_SHIELD", "ARMOUR", "EVASION", "BLOCK", "MANA"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "OFFHAND_FOCUS": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "ENERGY_SHIELD", "SPELL_DAMAGE", "CAST_SPEED", "MANA", "MANA_REGEN", "MANA_EFFICIENCY"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "OFFHAND_QUIVER": {
+      "mandatory_tags": [],
+      "synergy_groups": [["PHYS_FLAT_LOCAL", "ATTACK_SPEED", "CRIT_CHANCE", "ACCURACY", "LIFE"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "JEWELLERY_AMULET": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "ATTRIBUTE_STR", "ATTRIBUTE_DEX", "ATTRIBUTE_INT", "ALL_ATTRIBUTES", "CRIT_DAMAGE", "GEM_LEVEL_ALL", "SPIRIT", "MANA", "MANA_REGEN", "MANA_EFFICIENCY"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "JEWELLERY_RING": {
+      "mandatory_tags": [],
+      "synergy_groups": [
+        ["LIFE", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "PHYS_FLAT_LOCAL", "ELE_FLAT_ATTACK", "ACCURACY", "MANA", "MANA_REGEN", "MANA_EFFICIENCY", "GEM_LEVEL_ALL", "CAST_SPEED", "SPELL_DAMAGE"]
+      ],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "JEWELLERY_BELT": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "ARMOUR", "EVASION"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "CHARM": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "MOVEMENT_SPEED"]],
+      "anti_synergies": [], "min_ilvl": 82
+    },
+    "JEWEL": {
+      "mandatory_tags": [],
+      "synergy_groups": [
+        ["LIFE", "MANA", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "ENERGY_SHIELD", "ATTACK_SPEED", "PHYS_PCT_LOCAL", "SPELL_DAMAGE", "MINION_STATS", "GAIN_EXTRA_ELE", "PROJECTILE_SPEED", "CRIT_DAMAGE", "CRIT_SPELL_DAMAGE", "SPELL_CRIT_CHANCE", "SUFFIX_EFFECT", "ATTRIBUTE_STR", "ATTRIBUTE_DEX", "ATTRIBUTE_INT", "RADIUS_JEWEL"]
+      ],
+      "anti_synergies": [["SPELL_DAMAGE", "PHYS_PCT_LOCAL"]], "min_ilvl": 82
+    },
+    "DEFAULT": {
+      "mandatory_tags": [],
+      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "SPIRIT", "MOVEMENT_SPEED"]],
+      "anti_synergies": [], "min_ilvl": 82
+    }
+  }
+}
