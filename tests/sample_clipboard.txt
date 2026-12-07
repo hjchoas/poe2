@@ -1,0 +1,163 @@
+===ITEM===
+Rarity: Rare
+Stormcall Spire
+Chiming Staff
+--------
+Requires: Level 76, 148 Int
+--------
+Item Level: 83
+--------
+126% increased Spell Damage
++4 to Level of all Lightning Spell Skills
+25% increased Cast Speed
+36% increased Critical Hit Chance for Spells
++154 to maximum Mana
+24% increased Mana Regeneration Rate
+===ITEM===
+Rarity: Rare
+Cinderfang
+Dualstring Bow
+--------
+Quality: +20% (augmented)
+Physical Damage: 218-365 (augmented)
+Elemental Damage: 64-108
+Critical Hit Chance: 8.80% (augmented)
+Attacks per Second: 1.42 (augmented)
+--------
+Requires: Level 78, 174 Dex
+--------
+Sockets: S S
+--------
+Item Level: 84
+--------
+158% increased Physical Damage
+Adds 29 to 54 Physical Damage
+20% increased Attack Speed
++4.10% to Critical Hit Chance
++3 to Level of all Projectile Skills
+===ITEM===
+Rarity: Rare
+Ironclad Bastion
+Tower Shield
+--------
+Quality: +20% (augmented)
+Armour: 1420 (augmented)
+--------
+Requires: Level 76, 168 Str
+--------
+Item Level: 83
+--------
++162 to maximum Life
+134% increased Armour
++44% to Fire Resistance
++42% to Cold Resistance
++41% to Lightning Resistance
++29 to Strength
+===ITEM===
+Rarity: Rare
+Runebound Signet
+Ruby Ring
+--------
+Requires: Level 74, 92 Str
+--------
+Item Level: 82
+--------
++24% to Fire Resistance (implicit)
+--------
++124 to maximum Life
++41% to Cold Resistance
++39% to Lightning Resistance
++28 to Strength
+Adds 14 to 26 Physical Damage to Attacks
++135 to maximum Mana
+===ITEM===
+Rarity: Rare
+Gloomweave Mantle
+Quilted Vestment
+--------
+Quality: +20% (augmented)
+Energy Shield: 690 (augmented)
+--------
+Requires: Level 77, 158 Int
+--------
+Sockets: S S
+--------
+Item Level: 82
+--------
++156 to maximum Energy Shield
+108% increased Energy Shield
++51 to Spirit
++40% to Lightning Resistance
++36% to Chaos Resistance
++118 to maximum Life
+===ITEM===
+Rarity: Rare
+Shatterbranch
+Chiming Staff
+--------
+Requires: Level 46, 82 Int
+--------
+Item Level: 55
+--------
+Adds 4 to 9 Physical Damage
++18 to Accuracy Rating
+12% increased Stun Duration
+10% increased Light Radius
++11 to Dexterity
+===ITEM===
+Rarity: Rare
+Brittle Buckler
+Oak Buckler
+--------
+Requires: Level 29, 38 Dex
+--------
+Item Level: 49
+--------
++14 to maximum Life
+9% increased Evasion Rating
+15% increased Light Radius
+8% reduced Attribute Requirements
++6% to Fire Resistance
+===ITEM===
+Rarity: Rare
+Worn Girdle
+Rawhide Belt
+--------
+Requires: Level 35
+--------
+Item Level: 51
+--------
++19 to maximum Life
++9% to Cold Resistance
+12% increased Light Radius
+3.4 Life Regeneration per second
++12 to Stun Threshold
+===ITEM===
+Rarity: Rare
+Frayed Cuffs
+Cloth Wraps
+--------
+Requires: Level 31, 40 Int
+--------
+Item Level: 47
+--------
++16 to maximum Life
+10% increased Energy Shield
+14% increased Light Radius
++8 to Strength
+2.8 Life Regeneration per second
+===ITEM===
+Rarity: Rare
+Cracked Talon
+Gouged Claw
+--------
+Requires: Level 54, 96 Dex
+--------
+Item Level: 60
+--------
+16% increased Spell Damage
+14% increased Cast Speed
+12% increased Light Radius
++15 to Accuracy Rating
+10% reduced Attribute Requirements
+===ITEM===

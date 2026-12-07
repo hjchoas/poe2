@@ -15,6 +15,7 @@ from models.item import (
 )
 
 if TYPE_CHECKING:
+    from data.game_data import GameDataRegistry
     from data.trade_catalog import TradeCatalog
 
 # --------------------------------------------------------------------------- #
@@ -24,11 +25,13 @@ MAX_PREFIXES = 3
 MAX_SUFFIXES = 3
 UI_HINT_BASIC = "Use Ctrl+Alt+C for Tier & Open Affix analysis."
 
-_VALID_START = "Item Class:"
 _REQUIRED_RARITY = "Rarity:"
 
 #: Split on a line that is at least 3 dashes (PoE uses 8).
 _SEPARATOR_RE = re.compile(r"^[-]{3,}\s*$", re.MULTILINE)
+
+#: Split accidental multi-item clipboard text at item headers.
+_MULTI_ITEM_SPLIT_RE = re.compile(r"(?=^(?:Item Class:|Rarity:))", re.MULTILINE)
 
 #: Advanced-mode modifier header:
 #:   { Prefix Modifier "Cheetah's" (Tier: 1) — Speed }
@@ -106,22 +109,33 @@ _STRIP_MARKERS: tuple[str, ...] = (
 # --------------------------------------------------------------------------- #
 # Mod normalizer
 # --------------------------------------------------------------------------- #
+_PAREN_RANGE_RE = re.compile(r"\(\s*[+-]?[\d.]+\s*[-–]\s*[+-]?[\d.]+\s*\)")
 _RANGE_RE = re.compile(r"\bAdds\s+[\d.]+\s+to\s+[\d.]+\b")
 _SIGNED_RE = re.compile(r"([+-])\s*[\d.]+")
 _BARE_NUM_RE = re.compile(r"\b[\d.]+\b")
 
 
 def normalize_mod(text: str) -> str:
-    """Replace every numeric value with ``#`` while preserving signs/ranges."""
+    """Replace numeric values and ranges with ``#`` while preserving signs."""
+    text = _PAREN_RANGE_RE.sub("", text)
     text = _RANGE_RE.sub("Adds # to #", text)
     text = _SIGNED_RE.sub(r"\1#", text)
     text = _BARE_NUM_RE.sub("#", text)
-    return text
+    return re.sub(r"\s{2,}", " ", text).strip()
 
 
 # --------------------------------------------------------------------------- #
 # Internal helpers
 # --------------------------------------------------------------------------- #
+def _extract_first_item_text(text: str) -> str:
+    """Return the first complete item block if multiple items were pasted."""
+    chunks = [c.strip() for c in _MULTI_ITEM_SPLIT_RE.split(text) if c.strip()]
+    for chunk in chunks:
+        if _REQUIRED_RARITY in chunk:
+            return chunk
+    return text
+
+
 def _is_metadata_line(line: str) -> bool:
     s = line.strip()
     if not s:
@@ -131,65 +145,90 @@ def _is_metadata_line(line: str) -> bool:
     return any(s.startswith(p) for p in _STAT_PREFIXES)
 
 
+_CLASS_RULES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\b(?:ring|rings)\b"), "Rings"),
+    (re.compile(r"\b(?:amulet|amulets)\b"), "Amulets"),
+    (re.compile(r"\b(?:belt|belts|sash)\b"), "Belts"),
+    (re.compile(r"\b(?:glove|gloves|mitt|mitts|gauntlet|gauntlets|cuff|cuffs|bracer|bracers|wrap|wraps)\b"), "Gloves"),
+    (re.compile(r"\b(?:boot|boots|greave|greaves|shoe|shoes|sandal|sandals|legging|leggings)\b"), "Boots"),
+    (re.compile(r"\b(?:helm|helms|helmet|helmets|crown|mask|circlet|cap|hood|tiara|visage)\b"), "Helmets"),
+    (re.compile(r"\b(?:shield|shields|buckler|targe|crest)\b"), "Shields"),
+    (re.compile(r"\b(?:quiver|quivers)\b"), "Quivers"),
+    (re.compile(r"\b(?:focus|foci)\b"), "Foci"),
+    (re.compile(r"\b(?:sceptre|sceptres)\b"), "Sceptres"),
+    (re.compile(r"\b(?:wand|wands)\b"), "Wands"),
+    (re.compile(r"\b(?:quarterstaff|quarterstaves)\b"), "Quarterstaves"),
+    (re.compile(r"\b(?:warstaff|warstaves|staff|staves)\b"), "Staves"),
+    (re.compile(r"\b(?:crossbow|crossbows)\b"), "Crossbows"),
+    (re.compile(r"\b(?:bow|bows)\b"), "Bows"),
+    (re.compile(r"\b(?:sword|swords|blade|rapier|greatsword)\b"), "One Hand Swords"),
+    (re.compile(r"\b(?:axe|axes|hatchet|cleaver|greataxe)\b"), "One Hand Axes"),
+    (re.compile(r"\b(?:mace|maces|maul|hammer|club)\b"), "One Hand Maces"),
+    (re.compile(r"\b(?:dagger|daggers|kris|stiletto)\b"), "Daggers"),
+    (re.compile(r"\b(?:claw|claws)\b"), "Claws"),
+    (re.compile(r"\b(?:flail|flails)\b"), "Flails"),
+    (re.compile(r"\b(?:spear|spears|lance|pike|javelin)\b"), "Spears"),
+    (re.compile(r"\b(?:talisman|talismans)\b"), "Talismans"),
+    (re.compile(r"\b(?:flask|flasks)\b"), "Flasks"),
+    (re.compile(r"\b(?:charm|charms)\b"), "Charms"),
+    (re.compile(r"\b\w*bows?\b"), "Bows"),
+    (re.compile(r"\b(?:greathammer|greathammers)\b"), "Two Hand Maces"),
+    (re.compile(r"\b(?:mace|maces|maul|hammer|club)\b"), "One Hand Maces"),
+    (re.compile(r"\b(?:sapphire|ruby|emerald|diamond|time-lost|jewel|jewels)\b"), "Jewels"),
+    (
+        re.compile(
+            r"\b(?:armour|armours|plate|robe|vestment|jacket|coat|tunic|brigandine|regalia|garb|cuirass)\b"
+        ),
+        "Body Armours",
+    ),
+]
+
+
 def _infer_item_class(base_text: str) -> str:
     b = base_text.lower()
-    rules = [
-        (("ring",), "Rings"),
-        (("amulet",), "Amulets"),
-        (("belt", "sash"), "Belts"),
-        (("glove", "mitt", "gauntlet", "cuff", "bracer", "wrap"), "Gloves"),
-        (("boot", "greave", "shoe", "sandal", "legging"), "Boots"),
-        (("helm", "crown", "mask", "circlet", "cap", "hood", "tiara", "visage"), "Helmets"),
-        (("shield", "buckler", "targe", "crest"), "Shields"),
-        (("focus",), "Foci"),
-        (("sceptre",), "Sceptres"),
-        (("wand",), "Wands"),
-        (("staff", "quarterstaff"), "Staves"),
-        (("bow",), "Bows"),
-        (("crossbow",), "Crossbows"),
-        (("mace", "maul", "hammer", "club"), "Maces"),
-        (("flask",), "Flasks"),
-        (("charm",), "Charms"),
-        (("sapphire", "ruby", "emerald", "diamond", "time-lost", "jewel"), "Jewels"),
-        (
-            (
-                "armour",
-                "plate",
-                "robe",
-                "vestment",
-                "jacket",
-                "coat",
-                "tunic",
-                "brigandine",
-                "regalia",
-                "garb",
-            ),
-            "Body Armours",
-        ),
-    ]
-    for keywords, cls in rules:
-        if any(k in b for k in keywords):
+    for pattern, cls in _CLASS_RULES:
+        if pattern.search(b):
             return cls
     return "Unknown"
 
 
-def _resolve_item_class(
+def _resolve_base_and_class(
     current_class: str,
     base_type: str,
     name: str,
+    rarity: str,
     catalog: TradeCatalog | None = None,
-) -> str:
-    if current_class and current_class != "Unknown":
-        return current_class
+    registry: GameDataRegistry | None = None,
+) -> tuple[str, str]:
+    resolved_base = base_type
+    resolved_class = current_class
 
-    if catalog is not None:
-        for candidate in (base_type, name):
+    if registry is not None:
+        if rarity.lower() == "unique" and name:
+            unique_info = registry.lookup_unique(name)
+            if unique_info:
+                if not resolved_base:
+                    resolved_base = unique_info.get("base_type") or unique_info.get("base_version") or ""
+                if not resolved_class or resolved_class == "Unknown":
+                    resolved_class = unique_info.get("item_class", resolved_class)
+
+        if (not resolved_class or resolved_class == "Unknown") and resolved_base:
+            base_info = registry.lookup_base(resolved_base)
+            if base_info and base_info.get("item_class"):
+                resolved_class = base_info["item_class"]
+
+    if (not resolved_class or resolved_class == "Unknown") and catalog is not None:
+        for candidate in (resolved_base, name):
             if candidate:
                 mapped = catalog.get_item_class_by_base(candidate)
                 if mapped and mapped != "Unknown":
-                    return mapped
+                    resolved_class = mapped
+                    break
 
-    return _infer_item_class(base_type or name)
+    if not resolved_class or resolved_class == "Unknown":
+        resolved_class = _infer_item_class(resolved_base or name)
+
+    return resolved_base, resolved_class
 
 
 def _clean_mod_body(text: str) -> str:
@@ -293,6 +332,7 @@ def _parse_header_block(lines: list[str]) -> tuple[str, str, str, str]:
 def parse_clipboard(
     text: str | None,
     catalog: TradeCatalog | None = None,
+    registry: GameDataRegistry | None = None,
 ) -> ParsedItem | None:
     """Parse PoE 2 clipboard text; return ``None`` if it isn't an item."""
     if not text:
@@ -305,6 +345,8 @@ def parse_clipboard(
     if _REQUIRED_RARITY not in text:
         return None
 
+    text = _extract_first_item_text(text)
+
     blocks = [b.strip() for b in _SEPARATOR_RE.split(text) if b.strip()]
     if not blocks:
         return None
@@ -313,7 +355,14 @@ def parse_clipboard(
     if not rarity:
         return None
 
-    item_class = _resolve_item_class(item_class, base_type, name, catalog=catalog)
+    base_type, item_class = _resolve_base_and_class(
+        item_class,
+        base_type,
+        name,
+        rarity=rarity,
+        catalog=catalog,
+        registry=registry,
+    )
 
     item_level: int | None = None
     is_corrupted = False

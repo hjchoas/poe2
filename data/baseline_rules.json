@@ -2,17 +2,19 @@
   "class_mapping": {
     "Boots": "ARMOUR_BOOTS", "Body Armours": "ARMOUR_BODY", "Helmets": "ARMOUR_HELMET", "Gloves": "ARMOUR_GLOVES",
     "Shields": "OFFHAND_SHIELD", "Bucklers": "OFFHAND_SHIELD", "Foci": "OFFHAND_FOCUS", "Quivers": "OFFHAND_QUIVER",
-    "Amulets": "JEWELLERY_AMULET", "Rings": "JEWELLERY_RING", "Belts": "JEWELLERY_BELT", "Charms": "CHARM", "Jewels": "JEWEL",
+    "Amulets": "JEWELLERY_AMULET", "Rings": "JEWELLERY_RING", "Belts": "JEWELLERY_BELT", "Charms": "CHARM", 
+    "Jewel": "JEWEL", "Jewels": "JEWEL",
     "Claws": "WEAPON_ATTACK", "Daggers": "WEAPON_ATTACK", "One Hand Swords": "WEAPON_ATTACK", "One Hand Axes": "WEAPON_ATTACK",
     "One Hand Maces": "WEAPON_ATTACK", "Spears": "WEAPON_ATTACK", "Flails": "WEAPON_ATTACK", "Bows": "WEAPON_ATTACK",
     "Crossbows": "WEAPON_ATTACK", "Two Hand Swords": "WEAPON_ATTACK", "Two Hand Axes": "WEAPON_ATTACK", "Two Hand Maces": "WEAPON_ATTACK",
-    "Quarterstaves": "WEAPON_ATTACK", "Wands": "WEAPON_CASTER", "Staves": "WEAPON_CASTER", "Sceptres": "WEAPON_CASTER"
+    "Quarterstaves": "WEAPON_ATTACK", "Wands": "WEAPON_CASTER", "Staves": "WEAPON_CASTER", "Sceptres": "WEAPON_CASTER", 
+    "Soul Spark": "UNIQUE_JEWEL", "Empyrean Vessel": "UNIQUE_VESSEL"
   },
   "archetypes": {
     "WEAPON_ATTACK": {
       "mandatory_tags": [],
       "synergy_groups": [
-        ["PHYS_FLAT_LOCAL", "PHYS_PCT_LOCAL", "ATTACK_SPEED", "CRIT_CHANCE", "ACCURACY", "PROJECTILE_SKILLS", "PROJECTILE_SPEED"],
+        ["PHYS_FLAT_LOCAL", "PHYS_PCT_LOCAL", "ATTACK_SPEED", "CRIT_CHANCE", "ACCURACY", "PROJECTILE_SKILLS", "PROJECTILE_SPEED", "GRENADE_SKILLS", "MELEE_GEM_LEVEL", "WARCRY_GEM_LEVEL", "PHYS_EXPLODE"],
         ["ELE_FLAT_ATTACK", "ATTACK_SPEED", "CRIT_CHANCE", "GAIN_EXTRA_ELE"]
       ],
       "anti_synergies": [["SPELL_DAMAGE", "PHYS_FLAT_LOCAL"]],
@@ -45,7 +47,9 @@
     },
     "ARMOUR_GLOVES": {
       "mandatory_tags": [],
-      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "ATTACK_SPEED", "PHYS_FLAT_LOCAL", "ELE_FLAT_ATTACK", "ENERGY_SHIELD", "EVASION", "ARMOUR", "MANA", "EXTRA_SUFFIX", "EXTRA_PREFIX", "PROJECTILE_SKILLS", "PROJECTILE_SPEED", "PROJECTILE_DAMAGE", "REMNANTS"]],
+      "synergy_groups": [
+        ["LIFE", "RESISTANCE_ELE", "ATTACK_SPEED", "PHYS_FLAT_LOCAL", "ELE_FLAT_ATTACK", "ENERGY_SHIELD", "EVASION", "ARMOUR", "MANA", "EXTRA_SUFFIX", "EXTRA_PREFIX", "PROJECTILE_SKILLS", "PROJECTILE_SPEED", "PROJECTILE_DAMAGE", "REMNANTS", "CRIT_DAMAGE", "ITEM_RARITY"]
+      ],
       "anti_synergies": [], "min_ilvl": 82
     },
     "OFFHAND_SHIELD": {
@@ -71,7 +75,7 @@
     "JEWELLERY_RING": {
       "mandatory_tags": [],
       "synergy_groups": [
-        ["LIFE", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "PHYS_FLAT_LOCAL", "ELE_FLAT_ATTACK", "ACCURACY", "MANA", "MANA_REGEN", "MANA_EFFICIENCY", "GEM_LEVEL_ALL", "CAST_SPEED", "SPELL_DAMAGE"]
+        ["LIFE", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "PHYS_FLAT_LOCAL", "ELE_FLAT_ATTACK", "ACCURACY", "MANA", "MANA_REGEN", "MANA_EFFICIENCY", "GEM_LEVEL_ALL", "CAST_SPEED", "SPELL_DAMAGE", "ALL_ATTRIBUTES", "LEECH", "SKILL_SLOT", "CRIT_CHANCE", "CRIT_DAMAGE", "ATTRIBUTE_STR", "ATTRIBUTE_DEX", "ATTRIBUTE_INT"]
       ],
       "anti_synergies": [], "min_ilvl": 82
     },
@@ -88,13 +92,31 @@
     "JEWEL": {
       "mandatory_tags": [],
       "synergy_groups": [
-        ["LIFE", "MANA", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "ENERGY_SHIELD", "ATTACK_SPEED", "PHYS_PCT_LOCAL", "SPELL_DAMAGE", "MINION_STATS", "GAIN_EXTRA_ELE", "PROJECTILE_SPEED", "CRIT_DAMAGE", "CRIT_SPELL_DAMAGE", "SPELL_CRIT_CHANCE", "SUFFIX_EFFECT", "ATTRIBUTE_STR", "ATTRIBUTE_DEX", "ATTRIBUTE_INT", "RADIUS_JEWEL"]
+        ["LIFE", "MANA", "RESISTANCE_ELE", "RESISTANCE_CHAOS", "ENERGY_SHIELD", "ATTACK_SPEED", "PHYS_PCT_LOCAL", "SPELL_DAMAGE", "MINION_STATS", "GAIN_EXTRA_ELE", "PROJECTILE_SPEED", "CRIT_DAMAGE", "CRIT_SPELL_DAMAGE", "SPELL_CRIT_CHANCE", "SUFFIX_EFFECT", "ATTRIBUTE_STR", "ATTRIBUTE_DEX", "ATTRIBUTE_INT", "RADIUS_JEWEL", "CRIT_CHANCE", "ELE_DAMAGE_PCT", "WARCRY_SKILLS", "TOTEM_SKILLS"]
       ],
       "anti_synergies": [["SPELL_DAMAGE", "PHYS_PCT_LOCAL"]], "min_ilvl": 82
     },
+    "UNIQUE_JEWEL": {
+      "mandatory_tags": [],
+      "synergy_groups": [
+        ["CRIT_CHANCE", "CRIT_DAMAGE", "ELE_DAMAGE_PCT", "MANA_LEECH", "SUPPORT_EFFECT", "SPELL_DAMAGE"]
+      ],
+      "anti_synergies": [],
+      "min_ilvl": 1
+    },
+    "UNIQUE_VESSEL": {
+      "mandatory_tags": [],
+      "synergy_groups": [
+        ["CRIT_CHANCE", "CRIT_DAMAGE", "PHYS_PCT_LOCAL", "SUPPORT_EFFECT", "ELE_DAMAGE_PCT"]
+      ],
+      "anti_synergies": [],
+      "min_ilvl": 1
+    },
     "DEFAULT": {
       "mandatory_tags": [],
-      "synergy_groups": [["LIFE", "RESISTANCE_ELE", "SPIRIT", "MOVEMENT_SPEED"]],
+      "synergy_groups": [
+        ["LIFE", "RESISTANCE_ELE", "SPIRIT", "MOVEMENT_SPEED"]
+      ],
       "anti_synergies": [], "min_ilvl": 82
     }
   }

@@ -3,35 +3,51 @@ from __future__ import annotations
 import hashlib
 import logging
 import time
+from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, QTimer, Signal, QPoint
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import (
-    QApplication, QHBoxLayout, QLabel, QPushButton, 
-    QVBoxLayout, QWidget
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QApplication,
+    QVBoxLayout,
+    QWidget,
 )
 from pynput import mouse
 
-from config import AUTO_HIDE_SECONDS, CLIPBOARD_DEBOUNCE_MS, CLIPBOARD_RETRY_COUNT, CLIPBOARD_RETRY_DELAY_MS, OVERLAY_OFFSET_PX
+from config import (
+    AUTO_HIDE_SECONDS,
+    CLIPBOARD_DEBOUNCE_MS,
+    CLIPBOARD_RETRY_COUNT,
+    CLIPBOARD_RETRY_DELAY_MS,
+    OVERLAY_OFFSET_PX,
+)
 from core.evaluator import evaluate_item
 from core.parser import parse_clipboard
 from data.database import Database
 from data.trade_catalog import TradeCatalog
 from models.item import EvaluationResult
 
+if TYPE_CHECKING:
+    from data.game_data import GameDataRegistry
+
 logger = logging.getLogger(__name__)
+
 
 class OverlayWindow(QWidget):
     force_refresh_requested = Signal()
     polling_toggled = Signal()
-    clicked_outside = Signal() # <--- SIGNAL FOR SAFE THREADING
+    clicked_outside = Signal()  # <--- SIGNAL FOR SAFE THREADING
 
-    def __init__(self, db: Database) -> None:
+    def __init__(self, db: Database, registry: GameDataRegistry | None = None) -> None:
         super().__init__()
         self.db = db
+        self.registry = registry
         self.catalog = TradeCatalog()
         self.is_interactive = False
-        
+
         self._last_hash: str = ""
         self._last_process_time: float = 0.0
         self._retry_count: int = 0
@@ -41,13 +57,13 @@ class OverlayWindow(QWidget):
         self._set_passive_mode()
 
         QApplication.clipboard().dataChanged.connect(self._on_clipboard_change)
-        
+
         # Connect the signal to the safe main-thread hide function
         self.clicked_outside.connect(self._check_and_hide, Qt.ConnectionType.QueuedConnection)
-        
+
         self.mouse_listener = mouse.Listener(on_click=self._on_mouse_click)
         self.mouse_listener.start()
-        
+
         self.hide()
 
     def enterEvent(self, event) -> None:
@@ -91,7 +107,7 @@ class OverlayWindow(QWidget):
 
         self.verdict_label = QLabel("VERDICT")
         self.verdict_label.setObjectName("verdict")
-        
+
         self.badges_label = QLabel("")
         self.badges_label.setObjectName("badges")
         self.badges_label.setWordWrap(True)
@@ -104,7 +120,7 @@ class OverlayWindow(QWidget):
         self.btn_refresh = QPushButton("Force Refresh")
         self.btn_polling = QPushButton("Polling: ON")
         self.btn_close = QPushButton("Close")
-        
+
         self.btn_refresh.clicked.connect(self.force_refresh_requested.emit)
         self.btn_polling.clicked.connect(self.polling_toggled.emit)
         self.btn_close.clicked.connect(self.hide)
@@ -138,11 +154,19 @@ class OverlayWindow(QWidget):
         self.auto_hide_timer.timeout.connect(self.hide)
 
     def _base_flags(self) -> Qt.WindowType:
-        return (Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
+        return (
+            Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowStaysOnTopHint
+            | Qt.WindowType.Tool
+        )
 
     def _set_passive_mode(self) -> None:
         self.is_interactive = False
-        flags = self._base_flags() | Qt.WindowType.WindowTransparentForInput | Qt.WindowType.WindowDoesNotAcceptFocus
+        flags = (
+            self._base_flags()
+            | Qt.WindowType.WindowTransparentForInput
+            | Qt.WindowType.WindowDoesNotAcceptFocus
+        )
         self.setWindowFlags(flags)
         self.btn_refresh.hide()
         self.btn_polling.hide()
@@ -161,18 +185,24 @@ class OverlayWindow(QWidget):
         self.btn_refresh.show()
         self.btn_polling.show()
         self.btn_close.show()
-        self.setStyleSheet(self.styleSheet() + " QWidget { border: 2px solid #c9a050; } QPushButton { border: 1px solid #52525b; }")
+        self.setStyleSheet(
+            self.styleSheet()
+            + " QWidget { border: 2px solid #c9a050; } QPushButton { border: 1px solid #52525b; }"
+        )
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, False)
         self.show()
-        
+
     def toggle_pin(self) -> None:
-        if self.is_interactive: self._set_passive_mode()
-        else: self._set_interactive_mode()
+        if self.is_interactive:
+            self._set_passive_mode()
+        else:
+            self._set_interactive_mode()
 
     def _position_near_cursor(self) -> None:
         pos = QCursor.pos()
         screen = QGuiApplication.screenAt(pos) or QGuiApplication.primaryScreen()
-        if not screen: return
+        if not screen:
+            return
         geo = screen.availableGeometry()
         x = max(geo.left(), min(pos.x() + OVERLAY_OFFSET_PX[0], geo.right() - self.width()))
         y = max(geo.top(), min(pos.y() + OVERLAY_OFFSET_PX[1], geo.bottom() - self.height()))
@@ -183,8 +213,10 @@ class OverlayWindow(QWidget):
         QTimer.singleShot(CLIPBOARD_RETRY_DELAY_MS, self._try_read_clipboard)
 
     def _try_read_clipboard(self) -> None:
-        try: text = QApplication.clipboard().text()
-        except Exception: text = ""
+        try:
+            text = QApplication.clipboard().text()
+        except Exception:
+            text = ""
 
         if not text:
             if self._retry_count < CLIPBOARD_RETRY_COUNT:
@@ -192,32 +224,37 @@ class OverlayWindow(QWidget):
                 QTimer.singleShot(CLIPBOARD_RETRY_DELAY_MS, self._try_read_clipboard)
             return
 
-        text_hash = hashlib.md5(text.encode('utf-8')).hexdigest()
+        text_hash = hashlib.md5(text.encode("utf-8")).hexdigest()
         now = time.time()
-        if text_hash == self._last_hash and (now - self._last_process_time) * 1000 < CLIPBOARD_DEBOUNCE_MS: return
+        if text_hash == self._last_hash and (now - self._last_process_time) * 1000 < CLIPBOARD_DEBOUNCE_MS:
+            return
         self._last_hash = text_hash
         self._last_process_time = now
         self._process_text(text)
 
     def _process_text(self, text: str) -> None:
         try:
-            parsed = parse_clipboard(text)
-            if not parsed: return
-            
-            eval_res = evaluate_item(parsed, self.db, self.catalog)
-            
+            parsed = parse_clipboard(text, self.catalog, self.registry)
+            if not parsed:
+                return
+
+            eval_res = evaluate_item(parsed, self.db, self.catalog, self.registry)
+
             # SAFETY NET
             if not eval_res:
                 logger.error("Evaluator returned None! Check evaluator.py.")
                 return
-                
+
             self._update_ui(parsed.name or parsed.base_type, eval_res)
             self._set_passive_mode()
         except Exception as e:
             logger.exception(f"CRASH: {e}")
 
     def _update_ui(self, name: str, res: EvaluationResult) -> None:
-        self.header_label.setText(f"{name} ({res.open_prefixes if res.open_prefixes is not None else '?'}P/{res.open_suffixes if res.open_suffixes is not None else '?'}S)")
+        self.header_label.setText(
+            f"{name} ({res.open_prefixes if res.open_prefixes is not None else '?'}"
+            f"P/{res.open_suffixes if res.open_suffixes is not None else '?'}S)"
+        )
         self.verdict_label.setText(f"{res.verdict_emoji} {res.verdict}")
         if res.badges:
             self.badges_label.setText(" | ".join(res.badges))

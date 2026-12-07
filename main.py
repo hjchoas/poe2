@@ -9,9 +9,10 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QSystemTrayIcon, QMenu, QStyle, QMessageBox
 from pynput import keyboard
 
-from config import APP_VERSION, GITHUB_REPO, HOTKEY_TOGGLE_PIN, setup_logging
+from config import APP_VERSION, GITHUB_REPO, HOTKEY_TOGGLE_PIN, resource_path, setup_logging
 from core.updater import check_for_updates, download_and_apply_update
 from data.database import Database
+from data.game_data import GameDataRegistry
 from data.meta_provider import get_meta_provider
 from data.price_sync import sync_poe2_prices
 from ui.overlay import OverlayWindow
@@ -101,12 +102,13 @@ class AppController(QObject):
         self.app = app
         
         self.db = Database()
+        self.registry = GameDataRegistry(resource_path("data"))
         self.provider = get_meta_provider()
         
         if self.db.get_latest_snapshot_id() is None:
             self.provider.seed_initial_history(self.db)
 
-        self.overlay = OverlayWindow(self.db)
+        self.overlay = OverlayWindow(self.db, self.registry)
         self.setup_tray_icon()
 
         self.fetch_thread: MetaFetchThread | None = None
