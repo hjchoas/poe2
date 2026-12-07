@@ -5,9 +5,6 @@ import sys
 from pathlib import Path
 
 import platformdirs
-import sys
-import os
-from pathlib import Path
 
 def resource_path(relative_path: str) -> Path:
     """Get absolute path to resource, works for dev and for PyInstaller."""
